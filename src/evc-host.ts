@@ -62,7 +62,8 @@ export async function askExternalVerifier(options: {
       clearTimeout(timer);
       if (settled) return;
       settled = true;
-      if (signal !== null || code !== 0) return reject(new EvcHostError("EVC verifier exited unsuccessfully"));
+      if (signal !== null) return reject(new EvcHostError("EVC verifier killed by signal"));
+      if (code !== 0) return reject(new EvcHostError("EVC verifier exited unsuccessfully"));
 
       let parsed: unknown;
       try {
