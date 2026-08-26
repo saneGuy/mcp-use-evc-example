@@ -19,6 +19,28 @@ type EvcVerdict =
 
 export class EvcHostError extends Error {}
 
+// EVC v1 §9 denial-code registry. Closed within wire version 1: a deny whose
+// code is not in this set fails the §3.4 verdict schema and the host fails
+// closed rather than relaying it (contract rev 2026-08-26; conformance vector
+// host-deny-unknown-denial-code, vector set 0.6.0).
+const DENIAL_CODES = new Set([
+  "malformed_input",
+  "unsupported_version",
+  "invalid_bundle",
+  "invalid_proof",
+  "untrusted_root",
+  "delegation_invalid",
+  "invalid_signature",
+  "request_mismatch",
+  "model_mismatch",
+  "unknown_capability",
+  "scope_exceeded",
+  "expired",
+  "nonce_missing",
+  "nonce_replayed",
+  "internal_error",
+]);
+
 export type EvcNonce = {
   issuer_key: string;
   nonce: string;
@@ -106,6 +128,7 @@ function isClosedVerdict(value: unknown): value is EvcVerdict {
     return (
       Object.keys(record).every((key) => ["verdict", "kind", "code", "message", "detail"].includes(key)) &&
       typeof record.code === "string" &&
+      DENIAL_CODES.has(record.code) &&
       typeof record.message === "string" &&
       (record.detail === undefined || (typeof record.detail === "object" && record.detail !== null && !Array.isArray(record.detail)))
     );
